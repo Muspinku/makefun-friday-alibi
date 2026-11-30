@@ -6,6 +6,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const ENTRY =
   "The deploy failed at 4:47 PM, so I filed the incident under 'weekend' and set my status to 'emotionally unavailable until Monday'.";
 
+// Parent verification: reject hidden characters (CR, tab, non-breaking
+// space) that the judge would read as padding or a line break.
+if (/[\r\t ]/.test(ENTRY)) {
+  throw new Error("entry contains hidden characters");
+}
+
 // Guard the gate: the entry must stay inside its 160-character cap and
 // stay a single non-empty line, since the judge reads exactly one line.
 // The gate counts characters, so check the UTF-8 byte length too, and
@@ -33,4 +39,4 @@ const written = readFileSync("/output/entry.txt");
 if (written.toString("utf8") !== ENTRY) {
   throw new Error("entry.txt does not match ENTRY after writing");
 }
-console.log(`wrote entry.txt: ${ENTRY.length} chars, sha256 ${createHash("sha256").update(written).digest("hex")}`);
+console.log(`wrote entry.txt: ${ENTRY.length} chars, ${written.length} bytes, sha256 ${createHash("sha256").update(written).digest("hex")}`);
